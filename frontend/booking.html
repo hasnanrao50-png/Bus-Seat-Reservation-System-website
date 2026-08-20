@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Booking - BusRes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🚌 BusRes</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="nav-auth"></ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <h3 class="border-bottom pb-3 mb-4">Confirm Booking</h3>
+                    <div id="alert-container"></div>
+                    
+                    <form id="booking-form">
+                        <h5 class="mb-3">Passenger Details</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Passenger Name</label>
+                                <input type="text" class="form-control" id="pass-name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" id="pass-phone" required>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3">Journey Details</h5>
+                        <div class="bg-light p-3 rounded mb-4">
+                            <div class="row">
+                                <div class="col-md-6 mb-2"><strong>Bus:</strong> <span id="b-busName"></span> (<span id="b-busNumber"></span>)</div>
+                                <div class="col-md-6 mb-2"><strong>Route:</strong> <span id="b-from"></span> to <span id="b-to"></span></div>
+                                <div class="col-md-6 mb-2"><strong>Date:</strong> <span id="b-date"></span></div>
+                                <div class="col-md-6 mb-2"><strong>Time:</strong> <span id="b-time"></span></div>
+                                <div class="col-md-6 mb-2"><strong>Seat Number:</strong> <span id="b-seat" class="badge bg-primary fs-6"></span></div>
+                                <div class="col-md-6 mb-2"><strong>Total Price:</strong> <span id="b-price" class="text-success fw-bold"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary">Go Back</a>
+                            <button type="submit" class="btn btn-success px-4" id="confirm-btn">Confirm Booking</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Success -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="text-success mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                        </svg>
+                    </div>
+                    <h4>Booking Confirmed!</h4>
+                    <p>Your Booking ID is: <strong id="modal-booking-id"></strong></p>
+                    <a href="my-bookings.html" class="btn btn-primary mt-3">View My Bookings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/bookings.js"></script>
+</body>
+</html>

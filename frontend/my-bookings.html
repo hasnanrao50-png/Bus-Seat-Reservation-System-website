@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - BusRes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🚌 BusRes</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="buses.html">Search Buses</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav" id="nav-auth"></ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <h2 class="mb-4">My Bookings</h2>
+        <div id="alert-container"></div>
+        
+        <div id="loading" class="text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+
+        <div class="table-responsive d-none" id="table-container">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Bus</th>
+                        <th>Route</th>
+                        <th>Date & Time</th>
+                        <th>Seat</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="bookings-tbody">
+                    <!-- Data injected via JS -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="empty-state" class="text-center py-5 d-none">
+            <h4 class="text-muted">You have no bookings yet.</h4>
+            <a href="buses.html" class="btn btn-primary mt-3">Book a Seat</a>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!isAuthenticated()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const tbody = document.getElementById('bookings-tbody');
+            const loading = document.getElementById('loading');
+            const tableContainer = document.getElementById('table-container');
+            const emptyState = document.getElementById('empty-state');
+
+            async function loadBookings() {
+                try {
+                    const res = await apiFetch('/bookings/my');
+                    loading.classList.add('d-none');
+                    
+                    if (res.data.length === 0) {
+                        emptyState.classList.remove('d-none');
+                        return;
+                    }
+
+                    tableContainer.classList.remove('d-none');
+                    tbody.innerHTML = '';
+
+                    res.data.forEach(b => {
+                        const tr = document.createElement('tr');
+                        const isCancelled = b.status === 'Cancelled';
+                        const badgeClass = isCancelled ? 'bg-danger' : 'bg-success';
+                        
+                        let cancelBtn = `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking('${b._id}')">Cancel</button>`;
+                        if (isCancelled) {
+                            cancelBtn = `<button class="btn btn-sm btn-secondary" disabled>Cancelled</button>`;
+                        }
+
+                        // Protect against missing busId if deleted
+                        const busName = b.busId ? b.busId.busName : 'N/A';
+                        const from = b.busId ? b.busId.from : 'N/A';
+                        const to = b.busId ? b.busId.to : 'N/A';
+                        const time = b.busId ? b.busId.departureTime : 'N/A';
+
+                        tr.innerHTML = `
+                            <td><strong>${b.bookingId}</strong></td>
+                            <td>${busName}</td>
+                            <td>${from} &rarr; ${to}</td>
+                            <td>${b.travelDate} <br><small class="text-muted">${time}</small></td>
+                            <td><span class="badge bg-primary fs-6">${b.seatNumber}</span></td>
+                            <td>$${b.price}</td>
+                            <td><span class="badge ${badgeClass}">${b.status}</span></td>
+                            <td>${cancelBtn}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                } catch (error) {
+                    loading.classList.add('d-none');
+                    showAlert(error.message, 'danger');
+                }
+            }
+
+            window.cancelBooking = async (id) => {
+                if(!confirm('Are you sure you want to cancel this booking?')) return;
+                
+                try {
+                    await apiFetch(`/bookings/${id}/cancel`, { method: 'PUT' });
+                    showAlert('Booking cancelled successfully', 'success');
+                    loadBookings();
+                } catch (error) {
+                    showAlert(error.message, 'danger');
+                }
+            };
+
+            loadBookings();
+        });
+    </script>
+</body>
+</html>
